@@ -25,12 +25,12 @@ TO DO:
                      (auth-server auth-server)
                      (client client))])
     (let ([auth-code (request-auth-code/web oauth2 scopes)])
-      (if (bytes? auth-code)
-        (error "Failed: ~s" auth-code)
-        (send oauth2 acquire-token/auth-code!
-              auth-code
-              #:redirect-uri "http://localhost:8000/oauth2/response"
-              #:who 'oauth2/request-access/web))
+      (unless (string? auth-code)
+        (error "Failed:" auth-code))
+      (send oauth2 acquire-token/auth-code!
+            auth-code
+            #:redirect-uri "http://localhost:8000/oauth2/response"
+            #:who 'oauth2/request-access/web)
       oauth2)))
 
 (define (request-auth-code/web oauth2 scopes
@@ -77,6 +77,6 @@ TO DO:
                                    (include-template "static-got-auth-code.html")))))]
                      [(bindings-assq #"error" bindings)
                       => (lambda (err-b)
-                           (channel-put chan (binding:form-value err-b)))]
+                           (channel-put chan bindings))]
                      [else (error "Bad response!")]))]
             [else (error "Invalid URL: ~s" path)]))))
