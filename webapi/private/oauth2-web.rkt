@@ -25,6 +25,8 @@ TO DO:
                      (auth-server auth-server)
                      (client client))])
     (let ([auth-code (request-auth-code/web oauth2 scopes)])
+      (unless (string? auth-code)
+        (error "Failed:" auth-code))
       (send oauth2 acquire-token/auth-code!
             auth-code
             #:redirect-uri "http://localhost:8000/oauth2/response"
@@ -75,6 +77,6 @@ TO DO:
                                    (include-template "static-got-auth-code.html")))))]
                      [(bindings-assq #"error" bindings)
                       => (lambda (err-b)
-                           (error "Failed: ~s" (binding:form-value err-b)))]
+                           (channel-put chan bindings))]
                      [else (error "Bad response!")]))]
             [else (error "Invalid URL: ~s" path)]))))
